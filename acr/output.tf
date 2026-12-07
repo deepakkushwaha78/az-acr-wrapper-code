@@ -1,29 +1,23 @@
-output "acr_id" {
-  description = "The ID of the container registry"
-  value       = module.acr.acr_id
+output "acr_registries" {
+  description = "Map of all created ACR registries"
+  value = {
+    for key, acr in module.acr : key => {
+      id           = acr.acr_id
+      name         = acr.acr_name
+      login_server = acr.login_server
+      sku          = acr.sku
+      admin_enabled = acr.admin_enabled
+      public_access = acr.public_network_access_enabled
+    }
+  }
 }
 
-output "acr_name" {
-  description = "The name of the container registry"
-  value       = module.acr.acr_name
+output "acr_login_servers" {
+  description = "List of ACR login servers"
+  value       = [for acr in module.acr : acr.login_server]
 }
 
-output "login_server" {
-  description = "The login server URL of the container registry"
-  value       = module.acr.login_server
-}
-
-output "sku" {
-  description = "The SKU of the container registry"
-  value       = module.acr.sku
-}
-
-output "admin_enabled" {
-  description = "Whether admin user is enabled (false = RBAC enforced)"
-  value       = module.acr.admin_enabled
-}
-
-output "public_network_access_enabled" {
-  description = "Whether public network access is enabled"
-  value       = module.acr.public_network_access_enabled
+output "acr_names" {
+  description = "List of ACR names created"
+  value       = [for acr in module.acr : acr.acr_name]
 }
