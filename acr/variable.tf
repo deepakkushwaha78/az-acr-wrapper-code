@@ -23,35 +23,25 @@ variable "location" {
   type        = string
 }
 
-variable "sku" {
-  description = "The SKU of the container registry"
-  type        = string
-  default     = "Premium"
-}
-
-variable "admin_enabled" {
-  description = "Whether the admin user is enabled"
-  type        = bool
-  default     = false
-}
-
-variable "public_network_access_enabled" {
-  description = "Whether public network access is allowed"
-  type        = bool
-  default     = false
-}
-
-variable "tags" {
-  description = "Additional tags to assign"
+variable "common_tags" {
+  description = "Common tags to apply to all ACRs"
   type        = map(string)
   default     = {}
 }
 
-variable "georeplications" {
-  description = "List of geo-replication locations. Only supported with Premium SKU."
-  type = list(object({
-    location                = string
-    zone_redundancy_enabled = optional(bool, false)
+variable "acr_configs" {
+  description = "Configuration for multiple ACRs"
+  type = map(object({
+    acr_name                      = string
+    sku                           = string
+    admin_enabled                 = bool
+    public_network_access_enabled = bool
+    tags                          = map(string)
+    georeplications = list(object({
+      location                  = string
+      zone_redundancy_enabled   = optional(bool, false)
+      regional_endpoint_enabled = optional(bool, false)
+    }))
   }))
-  default = []
+  default = {}
 }
